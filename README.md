@@ -34,7 +34,17 @@ npm test
 npm run build
 ```
 
-`npm run build` writes a static site to `dist/`, which can be hosted anywhere (for example GitHub Pages). The asset paths are relative. The app is an installable PWA and works offline once it has been loaded.
+`npm run build` writes a static site to `dist/`, which can be hosted on any static host. The asset paths are relative, so it also works from a sub-path.
+
+## Hosting on GitHub Pages
+
+`.github/workflows/deploy.yml` runs the tests and the build on every pull request and every push to `main`. Pushes to `main` are then published to GitHub Pages.
+
+One-time setup: in the repository, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. After the next push to `main`, or a manual run from the Actions tab, the app is live at `https://<owner>.github.io/twilight-imperium-4-companion/`.
+
+## Using it on a tablet
+
+Open the Pages address once on the tablet, then choose **Add to Home Screen** (Safari) or **Install app** (Chrome). The app then starts from its own icon, full screen, and works offline. The game is saved on that device.
 
 ## Project layout
 
