@@ -42,6 +42,25 @@ npm run build
 
 One-time setup: in the repository, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. After the next push to `main`, or a manual run from the Actions tab, the app is live at `https://<owner>.github.io/twilight-imperium-4-companion/`.
 
+## Releasing
+
+The version lives in `package.json` and is shown at the bottom of the app with the build commit (for example `v0.1.0 · a31db97`), so you can see which build an installed copy is running. Changes are recorded by hand in [`CHANGELOG.md`](CHANGELOG.md). A test fails if `package.json` has a version with no section in the changelog.
+
+1. While working, list each change under `## [Unreleased]` in `CHANGELOG.md`.
+2. To release, bump the version (`minor` for features or a save-format change, `patch` for fixes):
+
+   ```bash
+   npm version minor --no-git-tag-version
+   ```
+
+   Then rename `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and update the links at the bottom of the changelog.
+3. Merge to `main`. GitHub Pages publishes the new version automatically.
+4. Tag the release, either by creating a GitHub Release in the web UI (which creates the tag) or from the command line:
+
+   ```bash
+   git tag vx.y.z && git push origin vx.y.z
+   ```
+
 ## Using it on a tablet
 
 Open the Pages address once on the tablet, then choose **Add to Home Screen** (Safari) or **Install app** (Chrome). The app then starts from its own icon, full screen, and works offline. The game is saved on that device.

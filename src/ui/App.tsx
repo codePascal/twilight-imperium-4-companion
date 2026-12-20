@@ -3,6 +3,7 @@ import { historyReducer } from '../game/history';
 import { loadSession, saveSession } from '../game/storage';
 import { ActionPhase } from './ActionPhase';
 import { Checklist } from './Checklist';
+import { Footer } from './Footer';
 import { Header } from './Header';
 import { PlayerTable } from './PlayerTable';
 import { SetupScreen } from './SetupScreen';
@@ -74,6 +75,7 @@ export function App() {
           {(state.phase === 'status' || state.phase === 'agenda') && <Checklist state={state} dispatch={dispatch} />}
         </section>
       </main>
+      <Footer />
       {(state.speakerPrompt || changingSpeaker) && (
         <SpeakerDialog
           state={state}

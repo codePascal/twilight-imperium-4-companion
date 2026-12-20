@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { EDITION_LIST, EDITIONS, type EditionId } from '../data/editions';
 import { factionsForSets } from '../data/factions';
 import type { StartGamePayload } from '../game/types';
+import { Footer } from './Footer';
 
 interface Row {
   name: string;
@@ -187,6 +188,7 @@ export function SetupScreen({ onStart }: Props) {
           ))}
         </ul>
       )}
+      <Footer />
     </div>
   );
 }
