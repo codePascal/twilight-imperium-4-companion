@@ -1,8 +1,12 @@
 import { EDITIONS } from '../data/editions';
+import { emptyHistory, HISTORY_LIMIT, type History, type HistoryEntry } from './history';
 import type { GameState } from './types';
 
-/** Bump when GameState changes shape; saves with another version are ignored. */
-const VERSION = 1;
+/**
+ * Save format version. 1 = game state only; 2 = game state plus undo/redo history.
+ * Version 1 saves still load, with an empty history.
+ */
+const VERSION = 2;
 export const STORAGE_KEY = 'ti4-companion:game';
 
 type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -35,24 +39,42 @@ function looksLikeGame(value: unknown): value is GameState {
   );
 }
 
-/** Saved game, or null when there is none or it cannot be read. */
-export function loadGame(store: KeyValueStore | undefined = defaultStore()): GameState | null {
+function looksLikeEntries(value: unknown): value is HistoryEntry[] {
+  return Array.isArray(value) && value.every((e) => e && typeof e.label === 'string' && looksLikeGame(e.state));
+}
+
+/** Saved game with its history, or an empty history when there is none or it cannot be read. */
+export function loadSession(store: KeyValueStore | undefined = defaultStore()): History {
   try {
     const raw = store?.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as { version?: number; state?: unknown };
-    return saved.version === VERSION && looksLikeGame(saved.state) ? saved.state : null;
+    if (!raw) return emptyHistory();
+    const saved = JSON.parse(raw) as { version?: number; state?: unknown; past?: unknown; future?: unknown };
+    if ((saved.version !== 1 && saved.version !== VERSION) || !looksLikeGame(saved.state)) return emptyHistory();
+    // A damaged history must not cost the game itself: keep the state and drop the history.
+    if (saved.version === VERSION && looksLikeEntries(saved.past) && looksLikeEntries(saved.future)) {
+      return { past: saved.past.slice(-HISTORY_LIMIT), present: saved.state, future: saved.future };
+    }
+    return emptyHistory(saved.state);
   } catch {
-    return null;
+    return emptyHistory();
   }
 }
 
-/** Saves the game, or removes the save when `state` is null. Storage errors are ignored. */
-export function saveGame(state: GameState | null, store: KeyValueStore | undefined = defaultStore()): void {
+/** Saves the game and its history, or removes the save when there is no game. Storage errors are ignored. */
+export function saveSession(history: History, store: KeyValueStore | undefined = defaultStore()): void {
   try {
-    if (state) store?.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, state }));
-    else store?.removeItem(STORAGE_KEY);
+    if (!history.present) {
+      store?.removeItem(STORAGE_KEY);
+      return;
+    }
+    const record = { version: VERSION, state: history.present, past: history.past, future: history.future };
+    try {
+      store?.setItem(STORAGE_KEY, JSON.stringify(record));
+    } catch {
+      // Probably out of space: keep at least the game itself.
+      store?.setItem(STORAGE_KEY, JSON.stringify({ ...record, past: [], future: [] }));
+    }
   } catch {
-    // Quota exceeded or storage disabled: the game keeps running, just unsaved.
+    // Storage disabled or still full: the game keeps running, just unsaved.
   }
 }

@@ -3,7 +3,7 @@
 ## Context
 The repository is empty apart from LICENSE. The goal is a lightweight companion app for Twilight Imperium 4th Edition that runs on one shared tablet or laptop at the table. It runs the round flow: game setup, picking strategy cards, the action-phase turn order, and the checklists between rounds. Players then don't have to track speaker, initiative, used cards and phase steps by hand.
 
-Decisions made with the user: cover the core rule gaps found in the review. Stack is Vite + TypeScript + Preact as a PWA. Target is a landscape tablet at the table. Thunder's Edge is standard mode only; Twilight's Fall is left out. Autosave was added later: the game is saved to localStorage after every change. VP tracking, undo and turn timers are not in scope for now. Game state stays plain serializable JSON so these can be added later.
+Decisions made with the user: cover the core rule gaps found in the review. Stack is Vite + TypeScript + Preact as a PWA. Target is a landscape tablet at the table. Thunder's Edge is standard mode only; Twilight's Fall is left out. Added later: autosave (the game is saved to localStorage after every change) and undo/redo (100 labelled steps, saved with the game, Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y). VP tracking and turn timers are not in scope for now. Game state stays plain serializable JSON so these can be added later.
 
 ### Rules review: corrections to the original use cases
 - **Strategy picks set the order for the *current* round's action phase, not the next round's.** Picking always starts with the **speaker** and goes clockwise in seating order. Action-phase order is ascending initiative (the card number).

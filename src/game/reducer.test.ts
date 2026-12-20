@@ -47,11 +47,6 @@ describe('strategy phase', () => {
     expect(s.picks).toHaveLength(1);
   });
 
-  it('undo removes the last pick', () => {
-    const s = run(start(5), ...picks(3, 4), { type: 'UNDO_PICK' });
-    expect(s.picks).toEqual([{ playerId: 'p1', cardId: 3 }]);
-  });
-
   it('cannot start action phase before all picks are done', () => {
     const s = run(start(5), ...picks(1, 2), { type: 'START_ACTION_PHASE' });
     expect(s.phase).toBe('strategy');

@@ -5,12 +5,14 @@ A lightweight web app for one shared tablet or laptop at the table during a Twil
 ## Features
 
 - **Setup**: edition (Vanilla, Prophecy of Kings, Thunder's Edge), 3–6 or 3–8 players, names, factions and colors entered in clockwise seating order, starting speaker.
-- **Strategy phase**: picks start with the speaker and go clockwise. With 3–4 players everyone picks two cards. Shows trade goods on unpicked cards, lets you undo the last pick, and sets the Naalu "0" token holder.
+- **Strategy phase**: picks start with the speaker and go clockwise. With 3–4 players everyone picks two cards. Shows trade goods on unpicked cards and sets the Naalu "0" token holder.
 - **Action phase**: turn order by initiative (lowest card, 0 token first). *End turn* moves to the next player who hasn't passed. Each strategy card can be marked as used. *Pass* is only allowed once all of a player's cards are used. Using Politics asks for the new speaker.
 - **Status / agenda phase**: step-by-step checklists. The agenda phase runs only once the custodians token has been removed from Mecatol Rex (a toggle in the header).
 - Always visible: round number, current phase, speaker, and the player order with colors, factions, strategy cards and whether each card was used.
 
-The game is saved automatically in the browser (localStorage) after every change. A reload or a closed tab resumes where you left off. *New game* deletes the save.
+- **Undo / redo**: buttons in the header show what they will revert or re-apply ("Undo: Cara picked Politics"). Keyboard: Ctrl/Cmd+Z to undo, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y to redo. The last 100 steps are kept. Starting a new game clears the history.
+
+The game and its undo history are saved automatically in the browser (localStorage) after every change. A reload or a closed tab resumes where you left off, and undo still works. *New game* deletes the save.
 
 ## Development
 

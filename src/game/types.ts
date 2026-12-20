@@ -50,7 +50,6 @@ export interface StartGamePayload {
 export type Action =
   | { type: 'START_GAME'; payload: StartGamePayload }
   | { type: 'PICK_CARD'; cardId: number }
-  | { type: 'UNDO_PICK' }
   | { type: 'SET_ZERO_TOKEN'; playerId: string | null }
   | { type: 'START_ACTION_PHASE' }
   | { type: 'TOGGLE_CARD_USED'; cardId: number }

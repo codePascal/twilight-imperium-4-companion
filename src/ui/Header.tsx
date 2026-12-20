@@ -9,11 +9,17 @@ const PHASES: { id: Phase; label: string }[] = [
 ];
 
 interface Props extends PhaseProps {
+  /** Label of the step undo would revert, if any. */
+  undoLabel?: string;
+  /** Label of the step redo would re-apply, if any. */
+  redoLabel?: string;
+  onUndo: () => void;
+  onRedo: () => void;
   onChangeSpeaker: () => void;
   onNewGame: () => void;
 }
 
-export function Header({ state, dispatch, onChangeSpeaker, onNewGame }: Props) {
+export function Header({ state, dispatch, undoLabel, redoLabel, onUndo, onRedo, onChangeSpeaker, onNewGame }: Props) {
   const speaker = playerById(state, state.speakerId);
   return (
     <header class="header">
@@ -39,6 +45,16 @@ export function Header({ state, dispatch, onChangeSpeaker, onNewGame }: Props) {
           </li>
         ))}
       </ol>
+      <div class="history" role="group" aria-label="Undo and redo">
+        <button class="history-button" disabled={!undoLabel} onClick={onUndo} title={undoLabel ? `Undo: ${undoLabel} (Ctrl+Z)` : 'Nothing to undo'}>
+          <span class="label">↶ Undo</span>
+          <span class="history-label">{undoLabel ?? 'Nothing to undo'}</span>
+        </button>
+        <button class="history-button" disabled={!redoLabel} onClick={onRedo} title={redoLabel ? `Redo: ${redoLabel} (Ctrl+Shift+Z)` : 'Nothing to redo'}>
+          <span class="label">↷ Redo</span>
+          <span class="history-label">{redoLabel ?? 'Nothing to redo'}</span>
+        </button>
+      </div>
       <div class="header-tools">
         <button class="chip-button" onClick={onChangeSpeaker} title="Change speaker">
           <span class="label">Speaker</span> {speaker?.name}

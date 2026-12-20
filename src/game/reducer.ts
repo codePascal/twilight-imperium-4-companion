@@ -67,12 +67,6 @@ export function reducer(state: GameState, action: Action): GameState {
       };
     }
 
-    case 'UNDO_PICK':
-      // Only the picks of the running strategy phase can be corrected. Trade goods
-      // already taken are not restored here; the table puts them back by hand.
-      if (state.phase !== 'strategy' || state.picks.length === 0) return state;
-      return { ...state, picks: state.picks.slice(0, -1) };
-
     case 'SET_ZERO_TOKEN':
       if (state.phase !== 'strategy') return state;
       return { ...state, zeroTokenHolderId: action.playerId };

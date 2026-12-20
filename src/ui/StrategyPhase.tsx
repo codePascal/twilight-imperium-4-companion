@@ -23,9 +23,6 @@ export function StrategyPhase({ state, dispatch }: PhaseProps) {
             </span>
           </h2>
         )}
-        <button class="ghost" disabled={state.picks.length === 0} onClick={() => dispatch({ type: 'UNDO_PICK' })}>
-          Undo last pick
-        </button>
       </div>
 
       <div class="card-grid">

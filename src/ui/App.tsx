@@ -1,7 +1,6 @@
-import { useEffect, useReducer, useState } from 'preact/hooks';
-import { reducer } from '../game/reducer';
-import { loadGame, saveGame } from '../game/storage';
-import type { Action, GameState } from '../game/types';
+import { useEffect, useLayoutEffect, useReducer, useState } from 'preact/hooks';
+import { historyReducer } from '../game/history';
+import { loadSession, saveSession } from '../game/storage';
 import { ActionPhase } from './ActionPhase';
 import { Checklist } from './Checklist';
 import { Header } from './Header';
@@ -10,19 +9,36 @@ import { SetupScreen } from './SetupScreen';
 import { SpeakerDialog } from './SpeakerDialog';
 import { StrategyPhase } from './StrategyPhase';
 
-type AppAction = Action | { type: 'NEW_GAME' };
-
-function appReducer(state: GameState | null, action: AppAction): GameState | null {
-  if (action.type === 'NEW_GAME') return null;
-  if (action.type === 'START_GAME') return reducer(state as GameState, action);
-  return state ? reducer(state, action) : state;
+/** Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y redo. */
+function shortcut(e: KeyboardEvent): 'UNDO' | 'REDO' | null {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return null;
+  const key = e.key.toLowerCase();
+  if (key === 'z') return e.shiftKey ? 'REDO' : 'UNDO';
+  if (key === 'y' && !e.shiftKey) return 'REDO';
+  return null;
 }
 
 export function App() {
-  // Resume a game saved in this browser, and save after every change.
-  const [state, dispatch] = useReducer(appReducer, null, () => loadGame());
+  // Resume the game (and its undo history) saved in this browser, and save after every change.
+  const [history, dispatch] = useReducer(historyReducer, null, () => loadSession());
   const [changingSpeaker, setChangingSpeaker] = useState(false);
-  useEffect(() => saveGame(state), [state]);
+  // Layout effect, not useEffect: it runs right after rendering, so a reload or a
+  // closed tab straight after an action cannot outrun the save.
+  useLayoutEffect(() => saveSession(history), [history]);
+
+  const state = history.present;
+  useEffect(() => {
+    if (!state) return;
+    const onKey = (e: KeyboardEvent) => {
+      const type = shortcut(e);
+      if (!type) return;
+      e.preventDefault();
+      setChangingSpeaker(false);
+      dispatch({ type });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [!state]);
 
   if (!state) return <SetupScreen onStart={(payload) => dispatch({ type: 'START_GAME', payload })} />;
 
@@ -32,7 +48,22 @@ export function App() {
 
   return (
     <div class="app">
-      <Header state={state} dispatch={dispatch} onChangeSpeaker={() => setChangingSpeaker(true)} onNewGame={newGame} />
+      <Header
+        state={state}
+        dispatch={dispatch}
+        undoLabel={history.past.at(-1)?.label}
+        redoLabel={history.future[0]?.label}
+        onUndo={() => {
+          setChangingSpeaker(false);
+          dispatch({ type: 'UNDO' });
+        }}
+        onRedo={() => {
+          setChangingSpeaker(false);
+          dispatch({ type: 'REDO' });
+        }}
+        onChangeSpeaker={() => setChangingSpeaker(true)}
+        onNewGame={newGame}
+      />
       <main class="layout">
         <section class="panel table-panel">
           <PlayerTable state={state} dispatch={dispatch} />
