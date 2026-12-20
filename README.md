@@ -1,0 +1,43 @@
+# Twilight Imperium 4 Companion
+
+A lightweight web app for one shared tablet or laptop at the table during a Twilight Imperium 4th Edition game. It tracks the round, speaker, strategy-card picks, the action-phase turn order, and the checklists between rounds.
+
+## Features
+
+- **Setup**: edition (Vanilla, Prophecy of Kings, Thunder's Edge), 3–6 or 3–8 players, names, factions and colors entered in clockwise seating order, starting speaker.
+- **Strategy phase**: picks start with the speaker and go clockwise. With 3–4 players everyone picks two cards. Shows trade goods on unpicked cards, lets you undo the last pick, and sets the Naalu "0" token holder.
+- **Action phase**: turn order by initiative (lowest card, 0 token first). *End turn* moves to the next player who hasn't passed. Each strategy card can be marked as used. *Pass* is only allowed once all of a player's cards are used. Using Politics asks for the new speaker.
+- **Status / agenda phase**: step-by-step checklists. The agenda phase runs only once the custodians token has been removed from Mecatol Rex (a toggle in the header).
+- Always visible: round number, current phase, speaker, and the player order with colors, factions, strategy cards and whether each card was used.
+
+The game state is kept in memory only. Reloading the page starts a new game.
+
+## Development
+
+Requires Node.js 20+.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+`npm run build` writes a static site to `dist/`, which can be hosted anywhere (for example GitHub Pages). The asset paths are relative. The app is an installable PWA and works offline once it has been loaded.
+
+## Project layout
+
+- `src/data/`: static game data: editions, factions, strategy cards, phase checklists.
+- `src/game/`: pure game logic (`reducer.ts`, `selectors.ts`) with unit tests.
+- `src/ui/`: Preact components.
+
+The Thunder's Edge faction names in `src/data/factions.ts` still need checking against the official rulebook.
