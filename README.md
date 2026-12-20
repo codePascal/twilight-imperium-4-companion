@@ -10,7 +10,7 @@ A lightweight web app for one shared tablet or laptop at the table during a Twil
 - **Status / agenda phase**: step-by-step checklists. The agenda phase runs only once the custodians token has been removed from Mecatol Rex (a toggle in the header).
 - Always visible: round number, current phase, speaker, and the player order with colors, factions, strategy cards and whether each card was used.
 
-The game state is kept in memory only. Reloading the page starts a new game.
+The game is saved automatically in the browser (localStorage) after every change. A reload or a closed tab resumes where you left off. *New game* deletes the save.
 
 ## Development
 

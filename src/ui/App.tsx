@@ -1,5 +1,6 @@
-import { useReducer, useState } from 'preact/hooks';
+import { useEffect, useReducer, useState } from 'preact/hooks';
 import { reducer } from '../game/reducer';
+import { loadGame, saveGame } from '../game/storage';
 import type { Action, GameState } from '../game/types';
 import { ActionPhase } from './ActionPhase';
 import { Checklist } from './Checklist';
@@ -18,8 +19,10 @@ function appReducer(state: GameState | null, action: AppAction): GameState | nul
 }
 
 export function App() {
-  const [state, dispatch] = useReducer(appReducer, null);
+  // Resume a game saved in this browser, and save after every change.
+  const [state, dispatch] = useReducer(appReducer, null, () => loadGame());
   const [changingSpeaker, setChangingSpeaker] = useState(false);
+  useEffect(() => saveGame(state), [state]);
 
   if (!state) return <SetupScreen onStart={(payload) => dispatch({ type: 'START_GAME', payload })} />;
 
